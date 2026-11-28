@@ -1,11 +1,11 @@
-// Implements Mobius transformations, i.e.
+// Copyright 2022 by the rasterx Authors. All rights reserved.
+// Created by S.R.Wiley 2022
+//
+// This file implements Mobius transformations, i.e.
 // M(z) = (az+b)/(cz+d)
-// where a,b,c,d, and z are complex numbers
-// The real part of z maps to the x path
-// axis and the imaginary part of z maps
-// to the y axis.
-// Copyright 2022 All rights reserved.
-// Created by SRWiley 2022
+// where a, b, c, d, and z are complex numbers.
+// The real part of z maps to the x path axis and
+// the imaginary part of z maps to the y axis.
 
 package rasterx
 

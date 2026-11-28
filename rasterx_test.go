@@ -9,6 +9,7 @@ import (
 	"image/png"
 	"math"
 	"os"
+	"path/filepath"
 
 	"testing"
 
@@ -258,7 +259,7 @@ func TestRoundRect(t *testing.T) {
 	f.Draw()
 	f.Clear()
 
-	err := SaveToPngFile("testdata/roundRectGV.png", img)
+	err := SaveToPngFile(tmpPng(t, "roundRectGV.png"), img)
 	if err != nil {
 		t.Error(err)
 	}
@@ -330,14 +331,14 @@ func TestGeom(t *testing.T) {
 }
 
 func TestToLength(t *testing.T) {
-        p := fixed.Point26_6{X: 2, Y: -2}
-        ln := fixed.I(40)
+	p := fixed.Point26_6{X: 2, Y: -2}
+	ln := fixed.I(40)
 
-        q := ToLength(p, ln)
-        expected := fixed.Point26_6{X: 1810, Y: -1810}
-        if q != expected {
-                t.Error("wrong point", q)
-        }
+	q := ToLength(p, ln)
+	expected := fixed.Point26_6{X: 1810, Y: -1810}
+	if q != expected {
+		t.Error("wrong point", q)
+	}
 }
 
 func TestShapes(t *testing.T) {
@@ -352,57 +353,57 @@ func TestShapes(t *testing.T) {
 		d         = NewDasher(wx, wy, scannerGV)
 	)
 
-	doShapes(t, f, f, "testdata/shapeGVF.png", imgs)
+	doShapes(t, f, f, tmpPng(t, "shapeGVF.png"), imgs)
 
 	imgs = image.NewRGBA(image.Rect(0, 0, wx, wy))
 	scannerGV.Dest = imgs
 	s.SetStroke(10*64, 4*64, RoundCap, nil, RoundGap, ArcClip)
-	doShapes(t, s, s, "testdata/shapeGVS1.png", imgs)
+	doShapes(t, s, s, tmpPng(t, "shapeGVS1.png"), imgs)
 
 	imgs = image.NewRGBA(image.Rect(0, 0, wx, wy))
 	scannerGV.Dest = imgs
 	s.SetStroke(10*64, 4*64, nil, RoundCap, RoundGap, ArcClip)
-	doShapes(t, s, s, "testdata/shapeGVS2.png", imgs)
+	doShapes(t, s, s, tmpPng(t, "shapeGVS2.png"), imgs)
 
 	imgs = image.NewRGBA(image.Rect(0, 0, wx, wy))
 	scannerGV.Dest = imgs
 	s.SetStroke(10*64, 4*64, nil, nil, nil, Miter)
-	doShapes(t, s, s, "testdata/shapeGVS3.png", imgs)
+	doShapes(t, s, s, tmpPng(t, "shapeGVS3.png"), imgs)
 
 	imgs = image.NewRGBA(image.Rect(0, 0, wx, wy))
 	scannerGV.Dest = imgs
 	d.SetStroke(10*64, 4*64, SquareCap, nil, RoundGap, ArcClip, []float64{33, 12}, 30)
-	doShapes(t, d, d, "testdata/shapeGVD0.png", imgs)
+	doShapes(t, d, d, tmpPng(t, "shapeGVD0.png"), imgs)
 
 	imgs = image.NewRGBA(image.Rect(0, 0, wx, wy))
 	scannerGV.Dest = imgs
 	d.SetStroke(10*64, 4*64, RoundCap, nil, RoundGap, Miter, []float64{33, 12}, 250)
-	doShapes(t, d, d, "testdata/shapeGVD1.png", imgs)
+	doShapes(t, d, d, tmpPng(t, "shapeGVD1.png"), imgs)
 
 	imgs = image.NewRGBA(image.Rect(0, 0, wx, wy))
 	scannerGV.Dest = imgs
 	d.SetStroke(10*64, 4*64, ButtCap, CubicCap, QuadraticGap, Arc, []float64{33, 12}, -30)
-	doShapes(t, d, d, "testdata/shapeGVD2.png", imgs)
+	doShapes(t, d, d, tmpPng(t, "shapeGVD2.png"), imgs)
 
 	imgs = image.NewRGBA(image.Rect(0, 0, wx, wy))
 	scannerGV.Dest = imgs
 	d.SetStroke(10*64, 4*64, nil, QuadraticCap, RoundGap, MiterClip, []float64{12, 4}, 14)
-	doShapes(t, d, d, "testdata/shapeGVD3.png", imgs)
+	doShapes(t, d, d, tmpPng(t, "shapeGVD3.png"), imgs)
 
 	imgs = image.NewRGBA(image.Rect(0, 0, wx, wy))
 	scannerGV.Dest = imgs
 	d.SetStroke(10*64, 4*64, RoundCap, nil, RoundGap, Bevel, []float64{0, 0}, 0)
-	doShapes(t, d, d, "testdata/shapeGVD4.png", imgs)
+	doShapes(t, d, d, tmpPng(t, "shapeGVD4.png"), imgs)
 
 	imgs = image.NewRGBA(image.Rect(0, 0, wx, wy))
 	scannerGV.Dest = imgs
 	d.SetStroke(10*64, 4*64, SquareCap, nil, nil, Round, []float64{}, 0)
-	doShapes(t, d, d, "testdata/shapeGVD5.png", imgs)
+	doShapes(t, d, d, tmpPng(t, "shapeGVD5.png"), imgs)
 
 	imgs = image.NewRGBA(image.Rect(0, 0, wx, wy))
 	scannerGV.Dest = imgs
 	d.SetStroke(10*64, 4*64, RoundCap, nil, RoundGap, MiterClip, nil, 0)
-	doShapes(t, d, d, "testdata/shapeGVD6.png", imgs)
+	doShapes(t, d, d, tmpPng(t, "shapeGVD6.png"), imgs)
 
 	getOpenCubicPath().AddTo(f)
 	imgs = image.NewRGBA(image.Rect(0, 0, wx, wy))
@@ -417,7 +418,7 @@ func TestShapes(t *testing.T) {
 	s.Draw()
 	s.Clear()
 
-	err := SaveToPngFile("testdata/shapeT1.png", imgs)
+	err := SaveToPngFile(tmpPng(t, "shapeT1.png"), imgs)
 	if err != nil {
 		t.Error(err)
 	}
@@ -429,7 +430,7 @@ func TestShapes(t *testing.T) {
 	s.Draw()
 	s.Clear()
 
-	err = SaveToPngFile("testdata/shapeT2.png", imgs)
+	err = SaveToPngFile(tmpPng(t, "shapeT2.png"), imgs)
 	if err != nil {
 		t.Error(err)
 	}
@@ -444,13 +445,19 @@ func TestShapes(t *testing.T) {
 	s.Clear()
 	p.Clear()
 
-	err = SaveToPngFile("testdata/shapeT3.png", imgs)
+	err = SaveToPngFile(tmpPng(t, "shapeT3.png"), imgs)
 	if err != nil {
 		t.Error(err)
 	}
 
 	d.SetBounds(-20, -12) // Test min x and y value checking
 
+}
+
+// tmpPng returns a path in the test's temporary directory, so that test runs
+// do not write generated images into the source tree.
+func tmpPng(t *testing.T, name string) string {
+	return filepath.Join(t.TempDir(), name)
 }
 
 func doShapes(t *testing.T, f Scanner, fa Adder, fname string, img image.Image) {
@@ -648,7 +655,7 @@ func TestGradient(t *testing.T) {
 	f.Draw()
 	f.Clear()
 
-	err := SaveToPngFile("testdata/gradGV.png", img)
+	err := SaveToPngFile(tmpPng(t, "gradGV.png"), img)
 	if err != nil {
 		t.Error(err)
 	}
@@ -700,7 +707,7 @@ func TestMultiFunctionGV(t *testing.T) {
 	d.Draw()
 	d.Clear()
 
-	err := SaveToPngFile("testdata/tmfGV.png", img)
+	err := SaveToPngFile(tmpPng(t, "tmfGV.png"), img)
 	if err != nil {
 		t.Error(err)
 	}
