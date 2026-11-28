@@ -460,6 +460,48 @@ func tmpPng(t *testing.T, name string) string {
 	return filepath.Join(t.TempDir(), name)
 }
 
+func allZero(b []byte) bool {
+	for _, v := range b {
+		if v != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+func TestScannerGVDrawExtent(t *testing.T) {
+	img := image.NewRGBA(image.Rect(0, 0, 64, 64))
+	sc := NewScannerGV(64, 64, img, img.Bounds())
+	f := NewFiller(64, 64, sc)
+	sc.SetColor(color.RGBA{255, 0, 0, 255})
+
+	// Drawing with no path buffered must not touch the destination.
+	sc.Draw()
+	if !allZero(img.Pix) {
+		t.Error("Draw with an empty path modified the destination")
+	}
+
+	// A path entirely outside the destination must also be a no-op.
+	f.Start(ToFixedP(-500, -500))
+	f.Line(ToFixedP(-400, -400))
+	sc.Draw()
+	if !allZero(img.Pix) {
+		t.Error("Draw with an off-canvas path modified the destination")
+	}
+	sc.Clear()
+
+	// A path inside the destination must still render.
+	f.Start(ToFixedP(8, 8))
+	f.Line(ToFixedP(56, 8))
+	f.Line(ToFixedP(56, 56))
+	f.Line(ToFixedP(8, 56))
+	f.Stop(true)
+	sc.Draw()
+	if allZero(img.Pix) {
+		t.Error("Draw with an on-canvas path rendered nothing")
+	}
+}
+
 func doShapes(t *testing.T, f Scanner, fa Adder, fname string, img image.Image) {
 	f.SetColor(colornames.Blueviolet)
 	AddEllipse(240, 200, 140, 180, 0, fa)
